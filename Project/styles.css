@@ -1,0 +1,878 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+/* ============================================================
+   VARIABLES
+============================================================ */
+:root {
+  /* Backgrounds */
+  --bg-base:        #080c14;
+  --bg-surface:     #0d1220;
+  --bg-card:        #111827;
+  --bg-card-hover:  #141e2e;
+  --bg-input:       #0d1220;
+  --bg-input-focus: #0f1826;
+
+  /* Borders */
+  --border:         rgba(255, 255, 255, 0.06);
+  --border-hover:   rgba(56, 189, 248, 0.20);  /* FIX #10: variabel konsisten */
+  --border-focus:   rgba(99, 179, 237, 0.60);
+
+  /* Accent — Sky Blue */
+  --accent:         #38bdf8;
+  --accent-dim:     rgba(56, 189, 248, 0.12);
+  --accent-glow:    rgba(56, 189, 248, 0.25);
+
+  /* Semantic colors */
+  --green:          #4ade80;
+  --green-dim:      rgba(74, 222, 128, 0.12);
+  --red:            #f87171;
+  --red-dim:        rgba(248, 113, 113, 0.12);
+  --amber:          #fbbf24;
+  --amber-dim:      rgba(251, 191, 36, 0.12);
+  --indigo:         #818cf8;
+
+  /* Text */
+  --text-primary:   #f0f6fc;
+  --text-secondary: #8899b0;
+  --text-muted:     #4a5f7a;
+
+  /* Radii */
+  --radius-sm:      8px;
+  --radius-md:      14px;
+  --radius-lg:      20px;
+  --radius-xl:      28px;
+
+  /* Shadows */
+  --shadow-card:    0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 32px rgba(0, 0, 0, 0.3);
+  --shadow-glow:    0 0 40px rgba(56, 189, 248, 0.08);
+
+  /* Typography */
+  --font-display:   'Syne', sans-serif;
+  --font-body:      'DM Sans', sans-serif;
+
+  /* Transition */
+  --transition:     0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   RESET
+============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   BASE BODY
+   FIX #11: Pisahkan background-color & background-image
+   agar grid texture tidak tertimpa shorthand `background`
+============================================================ */
+body {
+  background-color: var(--bg-base);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 32px 24px 64px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: var(--bg-surface); }
+::-webkit-scrollbar-thumb    { background: #1e3a5f; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ============================================================
+   TYPOGRAPHY
+============================================================ */
+h1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+h1 span { color: var(--accent); }
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* ============================================================
+   TOPBAR
+============================================================ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1320px;
+  margin: 0 auto 40px;
+  padding: 0 4px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-logo {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--indigo));
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0; /* FIX #8: tidak mengecil di layar kecil */
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, var(--text-primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0; /* agar flex children bisa shrink */
+}
+
+/* ============================================================
+   USER PILL
+   FIX #9: overflow handling agar email panjang tidak jebol
+============================================================ */
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px 6px 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow: hidden;
+}
+
+#userEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, var(--indigo), var(--accent));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   PAGE HEADER
+============================================================ */
+.page-header {
+  max-width: 1320px;
+  margin: 0 auto 32px;
+  padding: 0 4px;
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-top: 6px;
+  font-weight: 300;
+}
+
+/* ============================================================
+   STAT CHIPS
+============================================================ */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1320px;
+  margin: 0 auto 32px;
+}
+
+.stat-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  /* FIX #5: pisahkan transition dari animation — tidak ada transform di sini */
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  animation: fadeUp 0.4s ease both;
+}
+
+.stat-chip:nth-child(1) { animation-delay: 0.05s; }
+.stat-chip:nth-child(2) { animation-delay: 0.10s; }
+.stat-chip:nth-child(3) { animation-delay: 0.15s; }
+
+.stat-chip::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.stat-chip:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.stat-chip:hover::before { opacity: 1; }
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.stat-icon.blue  { background: var(--accent-dim); }
+.stat-icon.green { background: var(--green-dim); }
+.stat-icon.amber { background: var(--amber-dim); }
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   DASHBOARD GRID
+============================================================ */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.left-col,
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ============================================================
+   CARD
+   FIX #5: Pisahkan animation & transition agar transform tidak bentrok.
+   Card pakai `will-change: transform` untuk performa GPU.
+============================================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.35s ease both;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  will-change: transform;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top left, rgba(56, 189, 248, 0.04), transparent 60%);
+  pointer-events: none;
+}
+
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 16px; }
+
+.card-badge {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   DIVIDER
+============================================================ */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 18px 0;
+}
+
+/* ============================================================
+   FORM
+============================================================ */
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ============================================================
+   INPUTS & SELECT
+   FIX #3: Scope ke elemen spesifik, bukan semua `button`
+   FIX #7: input[type="search"] punya styling sendiri
+============================================================ */
+input:not([type="submit"]):not([type="button"]):not([type="reset"]),
+select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input::placeholder { color: var(--text-muted); }
+
+/* Search input — preserve usability */
+input[type="search"] {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Clear button di Chrome */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%234a5f7a' d='M1 1l12 12M13 1L1 13' stroke='%234a5f7a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
+
+/* Custom select arrow */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238899b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+select option { background: var(--bg-card); color: var(--text-primary); }
+
+input:not([type="submit"]):not([type="button"]):not([type="reset"]):focus,
+select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.10);
+  background: var(--bg-input-focus);
+}
+
+/* ============================================================
+   BUTTONS
+   FIX #3: Button base hanya reset visual minimum.
+   Styling nyata ada di modifier class (.btn-primary, dll).
+============================================================ */
+button {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition),
+              border-color var(--transition), box-shadow var(--transition),
+              transform var(--transition), opacity var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  letter-spacing: 0.1px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Primary — submit form, CTA utama */
+.btn-primary {
+  background: var(--accent);
+  color: #080c14;
+  font-weight: 700;
+  width: 100%;
+  padding: 11px;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+  margin-top: 4px;
+}
+
+.btn-primary:hover {
+  background: #7dd3fc;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+}
+
+/* Secondary */
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 7px 12px;
+}
+
+.btn-ghost:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* ============================================================
+   ACTION BUTTONS (tabel)
+============================================================ */
+.action-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.action-buttons button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.action-buttons button:nth-child(1) { background: var(--green-dim); color: var(--green); }
+.action-buttons button:nth-child(2) { background: var(--amber-dim); color: var(--amber); }
+.action-buttons button:nth-child(3) { background: var(--red-dim);   color: var(--red);   }
+
+.action-buttons button:hover { opacity: 0.75; transform: scale(1.1); }
+
+/* ============================================================
+   AUTH BUTTONS
+============================================================ */
+#loginBtn {
+  background: linear-gradient(135deg, var(--accent), var(--indigo));
+  color: #080c14;
+  font-weight: 700;
+  padding: 9px 20px;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+}
+
+#loginBtn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+#logoutBtn {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+}
+
+#logoutBtn:hover {
+  background: var(--red);
+  color: white;
+}
+
+/* ============================================================
+   CATEGORY ROW
+============================================================ */
+.category-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.category-row input {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.category-row button {
+  white-space: nowrap;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.category-row button:hover {
+  background: var(--accent);
+  color: #080c14;
+}
+
+/* ============================================================
+   TABLE
+============================================================ */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr {
+  background: var(--bg-surface);
+}
+
+th {
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 12px 14px;
+  font-size: 13.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+td:first-child {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+tbody tr {
+  transition: background var(--transition);
+}
+
+tbody tr:hover {
+  background: rgba(56, 189, 248, 0.03);
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+/* ============================================================
+   STATUS BADGE
+============================================================ */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: '●';
+  font-size: 7px;
+  line-height: 1;
+}
+
+.status-badge.active { background: var(--green-dim); color: var(--green); }
+.status-badge.low    { background: var(--amber-dim); color: var(--amber); }
+.status-badge.empty  { background: var(--red-dim);   color: var(--red);   }
+
+/* ============================================================
+   HISTORY TABLE
+============================================================ */
+.history-table td:nth-child(2) {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.history-table td:nth-child(4) {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/*
+  FIX #1 & #2: Hapus selector tidak valid `:has-text('+')`.
+  Warna +/- sekarang dikontrol murni lewat class dari JS.
+*/
+.change-positive { color: var(--green); }
+.change-negative { color: var(--red);   }
+
+/* ============================================================
+   ASSET BANNER
+============================================================ */
+.asset-banner {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.08));
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.asset-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#totalAssetValue {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+/* ============================================================
+   CHART WRAPPER
+============================================================ */
+.chart-wrapper {
+  position: relative;
+  height: 200px;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   EXPORT GROUP
+============================================================ */
+.export-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.export-group button {
+  flex: 1;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 10px;
+}
+
+.export-group button:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   TOAST
+   FIX #4: Hapus !important — style dasar di-set dari JS,
+   CSS hanya override properti yang memang butuh override.
+============================================================ */
+#toast {
+  font-family: var(--font-body);
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+
+/* ============================================================
+   SECTION LABEL
+============================================================ */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ============================================================
+   MUTED TEXT
+============================================================ */
+.muted {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 8px;
+  display: block;
+}
+
+/* ============================================================
+   EMPTY STATE
+============================================================ */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state .icon { font-size: 32px; margin-bottom: 10px; display: block; }
+.empty-state p     { font-size: 13px; line-height: 1.5; }
+
+/* ============================================================
+   ANIMATIONS
+   FIX #5: Ganti `fadeIn` (pakai transform) ke `fadeUp` yang
+   konsisten, agar tidak bentrok dengan hover transform.
+   FIX #6: Hapus @keyframes slideDown yang tidak dipakai.
+============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: fadeUp 0.35s ease both;
+}
+
+#adminSection {
+  animation: fadeUp 0.3s ease both;
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 1024px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .stat-row  { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  body        { padding: 16px 12px 48px; }
+  h1          { font-size: 26px; }
+  .stat-row   { grid-template-columns: 1fr; }
+  .form-row   { grid-template-columns: 1fr; }
+  .topbar-title { display: none; }
+  #userEmail  { max-width: 120px; }
+  .asset-banner { flex-direction: column; gap: 6px; text-align: center; }
+}
+
+@media (max-width: 400px) {
+  .topbar-right { gap: 6px; }
+  .user-pill    { padding: 5px 10px 5px 6px; }
+}

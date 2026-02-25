@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Nyonyo Warehouse — Sistem manajemen gudang realtime berbasis Firebase"/>
+  <title>NYONYO WAREHOUSE</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+
+<body>
+
+  <!-- ========================= TOPBAR ========================= -->
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo" aria-hidden="true">📦</div>
+      <span class="topbar-title">NYONYO WAREHOUSE</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <span id="userEmail">Belum login</span>
+      </div>
+      <button id="loginBtn" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/>
+        </svg>
+        Login Google
+      </button>
+      <button id="logoutBtn" style="display:none;" class="btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ========================= PAGE HEADER ========================= -->
+  <div class="page-header">
+    <h1>Manajemen <span>Gudang</span></h1>
+    <p class="page-subtitle">Realtime inventory tracking · Firebase · Chart.js</p>
+  </div>
+
+  <!-- ========================= STAT CHIPS ========================= -->
+  <div class="stat-row" id="statRow">
+    <div class="stat-chip">
+      <div class="stat-icon blue" aria-hidden="true">📦</div>
+      <div>
+        <div class="stat-value" id="statTotalItems">—</div>
+        <div class="stat-label">Total Jenis Barang</div>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-icon green" aria-hidden="true">✅</div>
+      <div>
+        <div class="stat-value" id="statTotalQty">—</div>
+        <div class="stat-label">Total Unit Stok</div>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-icon amber" aria-hidden="true">💰</div>
+      <div>
+        <div class="stat-value" id="statTotalValue">—</div>
+        <div class="stat-label">Total Nilai Aset</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= MAIN DASHBOARD ========================= -->
+  <main class="dashboard" role="main">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+
+      <!-- FORM TAMBAH BARANG (Admin Only) -->
+      <section id="adminSection" class="card" style="display:none;" aria-label="Form Tambah Barang">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon" aria-hidden="true">➕</span>
+            Insert Barang
+          </div>
+          <span class="card-badge">Admin</span>
+        </div>
+
+        <form id="productForm" novalidate>
+
+          <p class="section-label">Info Barang</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="productName">Nama Item</label>
+              <input type="text" id="productName" placeholder="cth. Laptop Asus" required autocomplete="off"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="productQty">Jumlah</label>
+              <input type="number" id="productQty" placeholder="0" min="0" required/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="productPrice">Harga Beli</label>
+            <input type="text" id="productPrice" placeholder="cth. 5.000.000" required inputmode="numeric"/>
+          </div>
+
+          <p class="section-label">Detail</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="productStatus">Status</label>
+              <select id="productStatus" required>
+                <option value="Aktif">Aktif</option>
+                <option value="Dipinjam">Dipinjam</option>
+                <option value="Rusak">Rusak</option>
+                <option value="Dijual">Dijual</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="productLocation">Lokasi</label>
+              <input type="text" id="productLocation" placeholder="cth. Rak A-3" required autocomplete="off"/>
+            </div>
+          </div>
+
+          <p class="section-label">Kategori</p>
+
+          <div class="form-group">
+            <label class="form-label" for="productCategory">Pilih Kategori</label>
+            <select id="productCategory" required>
+              <option value="" disabled selected>Pilih Kategori</option>
+            </select>
+          </div>
+
+          <div class="category-row">
+            <input type="text" id="newCategoryName" placeholder="Tambah kategori baru…" autocomplete="off"/>
+            <button type="button" id="addCategoryBtn">+ Kategori</button>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            ＋ &nbsp;Tambah Barang
+          </button>
+        </form>
+
+        <small class="muted">Produk otomatis menyimpan email dan waktu penambahan.</small>
+      </section>
+
+      <!-- DAFTAR BARANG -->
+      <section class="card" aria-label="Daftar Barang">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon" aria-hidden="true">🗂️</span>
+            Daftar Barang
+          </div>
+        </div>
+
+        <!-- Filter & Search -->
+        <div class="form-row" style="margin-bottom:16px;">
+          <input type="search" id="searchInput" placeholder="🔍 Cari barang…" aria-label="Cari barang"/>
+          <select id="filterCategory" aria-label="Filter kategori">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+
+        <!-- Tabel -->
+        <div class="table-wrapper" role="region" aria-label="Tabel Produk" tabindex="0">
+          <table id="productTable">
+            <thead>
+              <tr>
+                <th scope="col">Nama</th>
+                <th scope="col">Jumlah</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Status</th>
+                <th scope="col">Lokasi</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Dibuat oleh</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productList">
+              <!-- Diisi oleh main.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Total Aset -->
+        <div class="asset-banner">
+          <span class="asset-label">Total Nilai Aset</span>
+          <span id="totalAssetValue">Rp —</span>
+        </div>
+
+        <!-- Export -->
+        <div class="export-group">
+          <button id="exportCSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button id="exportExcel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Excel
+          </button>
+        </div>
+      </section>
+
+      <!-- RIWAYAT PERUBAHAN -->
+      <section class="card" aria-label="Riwayat Perubahan">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon" aria-hidden="true">🕓</span>
+            Riwayat Perubahan
+          </div>
+          <span class="card-badge">7 Hari Terakhir</span>
+        </div>
+
+        <div class="table-wrapper" role="region" aria-label="Tabel Riwayat" tabindex="0">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th scope="col">Waktu</th>
+                <th scope="col">Aksi</th>
+                <th scope="col">Nama Produk</th>
+                <th scope="col">Perubahan</th>
+                <th scope="col">Oleh</th>
+              </tr>
+            </thead>
+            <tbody id="historyList">
+              <!-- Diisi oleh main.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /left-col -->
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- GRAFIK -->
+      <section class="card" aria-label="Grafik Stok">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon" aria-hidden="true">📊</span>
+            Stok per Kategori
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="stockChart" role="img" aria-label="Bar chart stok per kategori"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEL INFO -->
+      <section class="card" aria-label="Info Aplikasi">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon" aria-hidden="true">ℹ️</span>
+            Tentang Sistem
+          </div>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+          <li style="display:flex;align-items:center;gap:10px;color:var(--text-secondary);font-size:13px;">
+            <span style="width:28px;height:28px;background:var(--green-dim);border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0;">🔥</span>
+            Firebase Firestore Realtime
+          </li>
+          <li style="display:flex;align-items:center;gap:10px;color:var(--text-secondary);font-size:13px;">
+            <span style="width:28px;height:28px;background:var(--accent-dim);border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0;">🔐</span>
+            Login Google OAuth
+          </li>
+          <li style="display:flex;align-items:center;gap:10px;color:var(--text-secondary);font-size:13px;">
+            <span style="width:28px;height:28px;background:var(--amber-dim);border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0;">📤</span>
+            Export CSV & Excel
+          </li>
+          <li style="display:flex;align-items:center;gap:10px;color:var(--text-secondary);font-size:13px;">
+            <span style="width:28px;height:28px;background:var(--red-dim);border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0;">🛡️</span>
+            Akses Admin Terbatas
+          </li>
+        </ul>
+      </section>
+
+    </div><!-- /right-col -->
+
+  </main>
+
+  <!-- ========================= FOOTER ========================= -->
+  <footer style="text-align:center;padding:40px 24px 24px;color:var(--text-muted);font-size:12px;letter-spacing:0.5px;">
+    NYONYO WAREHOUSE &nbsp;·&nbsp; Firebase &amp; Chart.js &nbsp;·&nbsp; Realtime Inventory
+  </footer>
+
+  <!-- ========================= SCRIPTS ========================= -->
+  <script type="module" src="./js/firebase.js"></script>
+  <script type="module" src="./js/main.js"></script>
+
+</body>
+</html>

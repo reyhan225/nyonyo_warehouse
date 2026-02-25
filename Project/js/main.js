@@ -32,7 +32,7 @@ import {
 ============================================================ */
 
 const CONFIG = Object.freeze({
-  ADMIN_EMAILS:      ["reyhanmuhamadrizki1@gmail.com"],
+  ADMIN_EMAILS:      ["admin@gmail.com"],
   HISTORY_DAYS:      7,
   TOAST_DURATION_MS: 3200,
   CHART_COLOR:       "rgba(56,189,248,0.75)",
